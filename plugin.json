@@ -1,0 +1,8 @@
+{
+  "name": "claude-workflow-rescue",
+  "version": "1.0.0",
+  "description": "Automated codebase rescue — take any existing project from broken to production-ready with tool-first auditing, severity-based triage, and layered fixes",
+  "author": "daniyalmalikoo7",
+  "commands": ["audit", "triage", "fix", "validate", "ship", "status"],
+  "tags": ["claude-code", "workflow", "rescue", "audit", "codebase", "production", "quality"]
+}
