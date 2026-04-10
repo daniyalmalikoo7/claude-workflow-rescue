@@ -42,23 +42,33 @@ Every other workflow assumes greenfield. This one starts with your existing, pos
 ## Installation
 
 ```bash
-# Clone into your existing project
-git clone https://github.com/daniyalmalikoo7/claude-workflow-rescue .rescue
-cp -r .rescue/.claude . && cp .rescue/CLAUDE.md . && cp .rescue/settings.json .
-
-# Start Claude Code
-claude
-
-# Quick assessment first
-/assess
-
-# Or jump straight to full audit
-/audit
+# One command — installs into your existing project
+git clone https://github.com/daniyalmalikoo7/claude-workflow-rescue /tmp/rescue
+bash /tmp/rescue/install.sh /path/to/your-project
 ```
 
-### Cursor IDE
+The installer:
+- Backs up your existing `.claude/`, `CLAUDE.md`, `settings.json` to `.claude/_pre-rescue-backup/`
+- Merges permissions (preserves your existing settings, adds rescue tools)
+- Installs 24 agents, 8 commands, 7 hooks, 7 schemas, Cursor rules
+- Creates runtime directories for rescue artifacts
+- Generates an uninstaller for clean removal after rescue
 
-Copy `.cursor/rules/rescue.mdc` to your project's `.cursor/rules/` directory. The rules file provides the same agent orchestration for Cursor.
+```bash
+# Preview what will be installed (no changes made)
+bash /tmp/rescue/install.sh --dry-run /path/to/your-project
+
+# After rescue, restore your original setup
+bash .claude/_pre-rescue-backup/uninstall.sh
+```
+
+### Then start rescuing
+
+```bash
+# Open your project in Claude Code or Cursor
+/assess    # Quick complexity check
+/audit     # Begin Phase 0 — full automated assessment
+```
 
 ## Agent roster (24 agents)
 

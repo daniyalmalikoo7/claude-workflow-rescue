@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.0.1] — 2026-04-10
+
+### Added — Installer
+- **install.sh**: One-command installer that backs up existing `.claude/`, `CLAUDE.md`, `settings.json`, merges permissions, creates runtime directories, and generates an uninstaller. Supports `--dry-run` for preview. Replaces manual `cp -r` installation.
+
 ## [2.0.0] — 2026-04-10
 
 ### Added — New agents

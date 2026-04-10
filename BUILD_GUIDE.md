@@ -18,13 +18,39 @@
 
 **Competitive target:** Surpass BMAD Method (44K stars, npx installer, 34+ workflows, agent memory, scale-adaptive, cross-IDE). We surpass BMAD by dominating quality enforcement (tool-first audit, deterministic-before-LLM fixing, numeric health scores) while matching their ecosystem infrastructure.
 
+## Installation
+
+The rescue workflow is installed via `install.sh` (one command):
+
+```bash
+bash install.sh /path/to/target-project
+```
+
+The installer:
+- Backs up existing `.claude/`, `CLAUDE.md`, `settings.json`, `.claudeignore` to `.claude/_pre-rescue-backup/`
+- Installs 24 agents, 8 commands, 7 hooks, 5 skills, 7 schemas, state files, memory system
+- Merges `settings.json` permissions (preserves existing, adds rescue permissions)
+- Appends to `.claudeignore` (does not overwrite)
+- Creates runtime directories (`docs/audit/`, `docs/triage/`, etc.)
+- Generates an uninstaller at `.claude/_pre-rescue-backup/uninstall.sh`
+- Supports `--dry-run` to preview changes
+
+Uninstall: `bash .claude/_pre-rescue-backup/uninstall.sh` restores all originals, removes rescue files, preserves `docs/` artifacts.
+
 ## Next Step: Live Testing on ProposalPilot
 
-The next session should point the rescue workflow at the ProposalPilot codebase to validate that all 24 agents, 8 commands, 7 hooks, and 7 schemas work correctly in a real rescue scenario. This is the first external validation of v2.0.0.
+The next session should install the rescue workflow into ProposalPilot via `install.sh`, then run the full 5-phase pipeline to validate that all 24 agents, 8 commands, 7 hooks, and 7 schemas work correctly in a real rescue scenario. This is the first external validation of v2.0.0.
 
-**How to test:** Copy the `.claude/` directory from this repo into the ProposalPilot repo (or install as a symlink), then run `/audit` to begin Phase 0. Observe each agent's output, verify artifacts are generated correctly, and check that phase gates enforce transitions properly.
+**How to test:**
+```bash
+cd /path/to/claude-workflow-rescue
+bash install.sh /path/to/proposalpilot
+# Then open ProposalPilot in Claude Code or Cursor
+# Run /assess, then /audit to begin Phase 0
+```
 
 **What to watch for:**
+- Installer correctly backs up any existing ProposalPilot `.claude/` config
 - System Cartographer correctly detects ProposalPilot's stack and produces `00-stack-profile.json`
 - All 6 audit agents produce artifacts that pass `artifact-validate.sh` three-tier checks
 - Devil's Advocate produces a deterministic health score with show-your-work math
@@ -38,7 +64,8 @@ The next session should point the rescue workflow at the ProposalPilot codebase 
 
 ```
 claude-workflow-rescue/
-├── CLAUDE.md                          # Project constitution (updated for 23+ agents)
+├── CLAUDE.md                          # Project constitution (24 agents)
+├── install.sh                         # One-command installer [NEW v2.0.1]
 ├── BUILD_GUIDE.md                     # THIS FILE — agent context handoff
 ├── README.md                          # Public-facing docs (updated for v2.0)
 ├── CHANGELOG.md                       # Version history
