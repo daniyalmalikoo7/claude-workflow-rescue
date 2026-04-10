@@ -1,18 +1,36 @@
-# BUILD GUIDE — Rescue Workflow v2.0→v4.0
+# BUILD GUIDE — Rescue Workflow v2.0
 
 **Purpose:** This document is the single source of truth for any agent continuing this build. Read this FIRST before touching any file. It contains the complete context, every decision made, every file's purpose, and the exact state of progress.
 
-**Last updated:** 2026-04-10 — Session 1 COMPLETE (all layers 0-6 built)
+**Last updated:** 2026-04-10 — v2.0.0 committed (7e3af2d). All 84 files verified. Ready for live testing.
+
+**Git state:** `main` branch, 1 commit ahead of origin. Two commits total:
+- `b8bca9e` feat: claude-workflow-rescue v1.0.0
+- `7e3af2d` feat: claude-workflow-rescue v2.0.0 — stack-aware rescue with memory system
 
 ---
 
 ## What This Project Is
 
-`claude-workflow-rescue` is a 21-agent (expanding to 23+) pipeline for Claude Code that takes an existing, possibly broken codebase and rescues it to production-ready. It runs real CLI tools (tsc, ESLint, Semgrep, Lighthouse, Playwright), parses structured output, and executes fixes in dependency order with phase gates enforced by shell hooks.
+`claude-workflow-rescue` is a 24-agent, 5-phase pipeline for Claude Code that takes an existing, possibly broken codebase and rescues it to production-ready. It runs real CLI tools (tsc, ESLint, Semgrep, Lighthouse, Playwright), parses structured output, and executes fixes in dependency order with phase gates enforced by shell hooks.
 
 **North star:** A principal engineer at Anthropic would ship this unchanged as a product.
 
 **Competitive target:** Surpass BMAD Method (44K stars, npx installer, 34+ workflows, agent memory, scale-adaptive, cross-IDE). We surpass BMAD by dominating quality enforcement (tool-first audit, deterministic-before-LLM fixing, numeric health scores) while matching their ecosystem infrastructure.
+
+## Next Step: Live Testing on ProposalPilot
+
+The next session should point the rescue workflow at the ProposalPilot codebase to validate that all 24 agents, 8 commands, 7 hooks, and 7 schemas work correctly in a real rescue scenario. This is the first external validation of v2.0.0.
+
+**How to test:** Copy the `.claude/` directory from this repo into the ProposalPilot repo (or install as a symlink), then run `/audit` to begin Phase 0. Observe each agent's output, verify artifacts are generated correctly, and check that phase gates enforce transitions properly.
+
+**What to watch for:**
+- System Cartographer correctly detects ProposalPilot's stack and produces `00-stack-profile.json`
+- All 6 audit agents produce artifacts that pass `artifact-validate.sh` three-tier checks
+- Devil's Advocate produces a deterministic health score with show-your-work math
+- Phase gates correctly enforce artifact requirements before allowing progression
+- Memory system (`session-end.sh`) writes session logs correctly
+- Commands inject context from prior phases correctly
 
 ---
 
@@ -251,12 +269,85 @@ claude-workflow-rescue/
 - Eval pipeline tests structure, not output quality (needs integration tests)
 - npm distribution absent (manual cp -r installation)
 
+## Verification Record (2026-04-10)
+
+All 84 files verified to exist with correct content:
+- 24 agents: 24 pass, 0 fail
+- 8 commands: 8 pass, 0 fail
+- 7 hooks: 7 pass, 0 fail (all executable)
+- 7 schemas: 7 pass, 0 fail (all valid JSON)
+- 5 skills: 5 pass, 0 fail
+- 2 state files: 2 pass
+- 4 memory files + 2 dirs: all pass
+- 1 Cursor rules file: pass
+- 3 GitHub CI/template files: 3 pass
+- 10 test/fixture files: 10 pass (eval-runner.sh executable)
+- 8 root files: 8 pass
+- 6 .gitkeep files: 6 pass
+
+Content verification:
+- CLAUDE.md: "24 specialists" present, "Understand before auditing" present, "Memory system" present
+- devils-advocate.md: deterministic formula present, "METIUMs" typo absent (fixed)
+- audit.md: System Cartographer referenced, phase.json referenced
+- phase-gate.sh: Decision checks present, stack-profile refs present
+- artifact-validate.sh: 9 BLOCK/WARN/PASS references
+- session-start.sh: 0 md5sum refs (dead code removed)
+- session-end.sh: session log writing present
+- plugin.json: v2.0.0, assess/retro commands present
+- All 13 JSON files: valid
+
+---
+
 ## How to Continue This Build
 
 1. Read this BUILD_GUIDE.md first
 2. Check the Build Progress Tracker for current state
-3. Pick the next NOT STARTED layer (they're dependency-ordered)
-4. Read the evaluation report at `.cursor/plans/rescue_workflow_evaluation_report_*.plan.md`
-5. Read the strategic validation at `.cursor/plans/strategic_validation_and_criteria_*.plan.md`
-6. Execute the layer, update the progress tracker, update the changelog entries
+3. For live testing: follow the "Next Step: Live Testing on ProposalPilot" section above
+4. For continued build: pick the next layer from the progress tracker
+5. Read the evaluation report at `.cursor/plans/rescue_workflow_evaluation_report_*.plan.md`
+6. Read the strategic validation at `.cursor/plans/strategic_validation_and_criteria_*.plan.md`
 7. Never drift from the Anthropic-Ship Criteria — every change must serve one of the 10 gates
+
+## Prior Conversation Context
+
+The full conversation that produced v2.0.0 is at:
+`agent-transcripts/3e9a3020-e8a8-46b0-af07-ba91c7ed5e73`
+
+Key artifacts produced during planning:
+- `.cursor/plans/rescue_workflow_evaluation_report_3210fd60.plan.md` — 348-line deep evaluation comparing rescue vs BMAD
+- `.cursor/plans/strategic_validation_and_criteria_38683085.plan.md` — 406-line strategic plan with build layers and Anthropic-ship criteria
+
+## The 5-Phase Pipeline (how rescues work)
+
+```
+Phase 0 — Audit (7 agents)
+  Step 0: System Cartographer maps stack → 00-system-map.md + 00-stack-profile.json
+  Steps 1-5: Build, Dependency, Security, Runtime, Architecture auditors
+  Step 6: Devil's Advocate synthesizes → 06-rescue-decision.md (RESCUE/REWRITE/ABANDON)
+  
+Phase 1 — Triage (2 agents)
+  Triage Analyst classifies findings → 01-classified-findings.md
+  Fix Planner creates work packages → 02-fix-plan.md
+  USER APPROVAL REQUIRED for fix plan
+
+Phase 2 — Fix (4 agents)
+  Auto-Fixer: deterministic fixes first (prettier, eslint --fix, npm audit fix)
+  Build Fixer: type errors, import issues, config
+  Feature Fixer: broken features, logic errors
+  Test Writer: test coverage for fixed code
+
+Phase 3 — Validate (5 agents)
+  QA Lead, Performance, Security, Accessibility, Code Reviewer
+  All 5 produce validation reports
+
+Phase 4 — Ship (6 agents)
+  Release Manager, Monitoring Engineer, Cost Engineer, Growth Analyst
+  CI Generator: produces GitHub Actions for rescued codebase
+  Rescue Synthesizer: final summary + memory distillation
+```
+
+Phase gates (enforced by hooks, cannot be bypassed):
+- 0→1: `docs/audit/06-rescue-decision.md` must exist with "Decision: RESCUE"
+- 1→2: `docs/triage/02-fix-plan.md` must exist with at least one work package
+- 2→3: `npm run build` succeeds AND `tsc --noEmit` clean
+- 3→4: All 5 validation reports complete, zero critical items open
