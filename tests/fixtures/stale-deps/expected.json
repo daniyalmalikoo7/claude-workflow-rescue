@@ -1,0 +1,17 @@
+{
+  "fixtureName": "stale-deps",
+  "description": "Project with heavily outdated dependencies, deprecated packages (request, moment), and unused imports",
+  "expectedStack": "typescript",
+  "expectedFramework": "nextjs",
+  "expectedHealthMin": 30,
+  "expectedHealthMax": 60,
+  "expectedCriticalMin": 1,
+  "expectedHighMin": 3,
+  "expectedFindings": {
+    "outdatedMajorVersions": true,
+    "deprecatedPackages": true,
+    "unusedDependencies": true,
+    "knownCVEs": true
+  },
+  "expectedDecision": "RESCUE"
+}

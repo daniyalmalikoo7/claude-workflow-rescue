@@ -1,0 +1,170 @@
+name: Rescue Workflow CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-structure:
+    name: Validate workflow structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          echo "=== Checking required files ==="
+          MISSING=0
+          
+          # Root files
+          for f in CLAUDE.md README.md CHANGELOG.md plugin.json settings.json .claudeignore; do
+            if [ ! -f "$f" ]; then
+              echo "MISSING: $f"
+              MISSING=$((MISSING + 1))
+            fi
+          done
+          
+          # Agent files (23+ expected)
+          AGENT_COUNT=$(find .claude/agents -name "*.md" | wc -l)
+          echo "Agent files found: $AGENT_COUNT"
+          if [ "$AGENT_COUNT" -lt 23 ]; then
+            echo "WARN: Expected 23+ agent files, found $AGENT_COUNT"
+          fi
+          
+          # Command files (8 expected)
+          CMD_COUNT=$(find .claude/commands -name "*.md" | wc -l)
+          echo "Command files found: $CMD_COUNT"
+          if [ "$CMD_COUNT" -lt 8 ]; then
+            echo "WARN: Expected 8+ command files, found $CMD_COUNT"
+          fi
+          
+          # Skill files (5 expected)
+          SKILL_COUNT=$(find .claude/skills -name "*.md" | wc -l)
+          echo "Skill files found: $SKILL_COUNT"
+          
+          # Hook files (7 expected)
+          HOOK_COUNT=$(find .claude/hooks -name "*.sh" | wc -l)
+          echo "Hook files found: $HOOK_COUNT"
+          
+          # Schema files (7 expected)
+          SCHEMA_COUNT=$(find .claude/schemas -name "*.json" 2>/dev/null | wc -l)
+          echo "Schema files found: $SCHEMA_COUNT"
+          
+          if [ "$MISSING" -gt 0 ]; then
+            echo "FAIL: $MISSING required files missing"
+            exit 1
+          fi
+          echo "PASS: All required files present"
+
+  validate-hooks:
+    name: Validate shell hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get install -y shellcheck
+
+      - name: Run shellcheck on all hooks
+        run: |
+          ERRORS=0
+          for hook in .claude/hooks/*.sh; do
+            echo "Checking $hook..."
+            if ! shellcheck -S warning "$hook"; then
+              ERRORS=$((ERRORS + 1))
+            fi
+          done
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "FAIL: $ERRORS hooks have shellcheck warnings"
+            exit 1
+          fi
+          echo "PASS: All hooks pass shellcheck"
+
+  validate-schemas:
+    name: Validate JSON schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON syntax
+        run: |
+          ERRORS=0
+          for schema in .claude/schemas/*.json; do
+            echo "Validating $schema..."
+            if ! python3 -c "import json; json.load(open('$schema'))"; then
+              echo "FAIL: Invalid JSON in $schema"
+              ERRORS=$((ERRORS + 1))
+            fi
+          done
+          # Also validate other JSON files
+          for f in plugin.json settings.json .claude/state/phase.json.template .claude/state/stack-profiles/*.json; do
+            if [ -f "$f" ]; then
+              echo "Validating $f..."
+              if ! python3 -c "import json; json.load(open('$f'))"; then
+                echo "FAIL: Invalid JSON in $f"
+                ERRORS=$((ERRORS + 1))
+              fi
+            fi
+          done
+          if [ "$ERRORS" -gt 0 ]; then
+            exit 1
+          fi
+          echo "PASS: All JSON files valid"
+
+  validate-agents:
+    name: Validate agent files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check agent file structure
+        run: |
+          ERRORS=0
+          for agent in .claude/agents/**/*.md; do
+            echo "Checking $agent..."
+            
+            # Must have a heading
+            if ! head -1 "$agent" | grep -q "^#"; then
+              echo "WARN: $agent missing top-level heading"
+            fi
+            
+            # Must have Mandate section
+            if ! grep -q "## Mandate" "$agent"; then
+              echo "WARN: $agent missing ## Mandate section"
+            fi
+            
+            # Must have Output section
+            if ! grep -q "## Output" "$agent"; then
+              echo "WARN: $agent missing ## Output section"
+            fi
+            
+            # Must have Quality Bar
+            if ! grep -q "## Quality Bar" "$agent"; then
+              echo "WARN: $agent missing ## Quality Bar section"
+            fi
+            
+            # Should be under 150 lines
+            LINES=$(wc -l < "$agent")
+            if [ "$LINES" -gt 150 ]; then
+              echo "WARN: $agent is $LINES lines (target: <150)"
+            fi
+          done
+          
+          echo "Agent validation complete"
+
+  eval-pipeline:
+    name: Run eval pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run fixture validation
+        run: |
+          if [ -f "tests/eval-runner.sh" ]; then
+            chmod +x tests/eval-runner.sh
+            bash tests/eval-runner.sh
+          else
+            echo "SKIP: No eval-runner.sh found"
+          fi

@@ -1,0 +1,17 @@
+{
+  "fixtureName": "security-holes",
+  "description": "Project with missing auth on API routes, potential IDOR, and outdated dependencies with known CVEs",
+  "expectedStack": "typescript",
+  "expectedFramework": "nextjs",
+  "expectedHealthMin": 15,
+  "expectedHealthMax": 45,
+  "expectedCriticalMin": 2,
+  "expectedHighMin": 5,
+  "expectedFindings": {
+    "missingAuth": true,
+    "idor": true,
+    "outdatedDeps": true,
+    "knownCVEs": true
+  },
+  "expectedDecision": "RESCUE"
+}

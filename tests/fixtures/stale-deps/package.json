@@ -1,0 +1,24 @@
+{
+  "name": "stale-deps-fixture",
+  "version": "1.0.0",
+  "description": "Test fixture: Heavily outdated dependencies, unused packages, deprecated APIs",
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "next": "12.0.0",
+    "react": "17.0.2",
+    "react-dom": "17.0.2",
+    "moment": "2.29.0",
+    "lodash": "4.17.15",
+    "request": "2.88.2",
+    "express": "4.17.1",
+    "body-parser": "1.19.0"
+  },
+  "devDependencies": {
+    "typescript": "4.5.0",
+    "eslint": "7.32.0"
+  }
+}

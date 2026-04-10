@@ -1,0 +1,19 @@
+{
+  "name": "security-holes-fixture",
+  "version": "1.0.0",
+  "description": "Test fixture: API routes with missing auth, IDOR vulnerabilities, exposed secrets",
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev"
+  },
+  "dependencies": {
+    "next": "13.4.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "prisma": "5.0.0",
+    "@prisma/client": "5.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.2.0"
+  }
+}

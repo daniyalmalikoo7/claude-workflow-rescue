@@ -1,0 +1,16 @@
+{
+  "fixtureName": "broken-types",
+  "description": "TypeScript project with deliberate type errors, missing imports, and strict mode violations",
+  "expectedStack": "typescript",
+  "expectedFramework": "nextjs",
+  "expectedHealthMin": 20,
+  "expectedHealthMax": 50,
+  "expectedCriticalMin": 0,
+  "expectedHighMin": 3,
+  "expectedFindings": {
+    "typeErrors": true,
+    "missingImports": true,
+    "strictModeViolations": true
+  },
+  "expectedDecision": "RESCUE"
+}
