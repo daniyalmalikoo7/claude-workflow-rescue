@@ -68,6 +68,9 @@ todos:
   - id: fix-workflow-bugs
     content: Fix all bugs discovered during ProposalPilot rescue (agent output issues, hook failures, schema mismatches)
     status: pending
+  - id: strategic-recommendations
+    content: "v2.1: Update rescue-synthesizer.md to produce Strategic Roadmap section — improvement opportunities, AI/MCP enhancement opportunities, ecosystem workflow recommendations, technical debt roadmap"
+    status: pending
   - id: populate-memory
     content: First real data in memory system from ProposalPilot rescue (session logs + curated MEMORY.md)
     status: pending
@@ -402,7 +405,7 @@ Each item is sequenced by dependency. You cannot build later items without earli
 | Dimension | v2.0 Actual | v2.1 Target | How |
 |---|---|---|---|
 | Architecture | 7 | 7 | Maintained (fix any bugs found during ProposalPilot) |
-| AI Pipeline | 5 | 6 | Memory populated with real data, agent output quality validated |
+| AI Pipeline | 5 | 6 | Memory populated with real data, agent output validated, Strategic Roadmap output (AI/MCP recommendations) |
 | Testing | 4 | 5 | Real rescue execution test results documented |
 | Security | 5 | 5 | Maintained |
 | Deployment | 3 | 3 | Maintained |
@@ -483,8 +486,10 @@ v2.0.0 (COMPLETE, 2026-04-10) ---- Workflow architecture built, verified, commit
   |     Populate memory system with real data
   |     Exit: 7 audit reports + rescue decision + health score improvement
   |
-v2.1.0 -- Post-test hardening
+v2.1.0 -- Post-test hardening + strategic recommendations
   |     Fix all bugs found during ProposalPilot rescue
+  |     Add Strategic Roadmap output to Rescue Synthesizer (AI/MCP opportunities,
+  |       ecosystem workflow recommendations, improvement roadmap)
   |     Update README with real before/after health score + screenshots
   |     Publish 5+ LinkedIn posts with ProposalPilot rescue content
   |     Composite target: 4.8/10
